@@ -226,6 +226,15 @@ PAT.Wizard = (function () {
         </div>
       `;
     }).join('');
+
+    // Auto-rellenar con medidas del cliente/estado actual
+    const stateMeasures = PAT.App?.getState?.()?.measures || {};
+    _pieza.campos.forEach(c => {
+      const inp = document.getElementById('wiz-m-' + c);
+      if (inp && stateMeasures[c] != null && stateMeasures[c] > 0) {
+        inp.value = stateMeasures[c];
+      }
+    });
   }
 
   /* ── Carga de talla base (NH) ───────────────────────────────── */
