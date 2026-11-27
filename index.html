@@ -7767,12 +7767,9 @@ select.dv6-pi{white-space:normal} /* en <select> el atributo no aplica al contro
       try { bloque = sis.generarBloque(piezaId, medidas); }
       catch(e) { _instr('⚠ Error generando pieza custom: ' + e.message); return; }
     }
-    // ── Sistema NH (Nereyda Herrera) ───────────────────────────────
     else {
-      const nh = PAT.Sistemas?.NereydaHerrera;
-      if (!nh) { _instr('⚠ Sistema NH no disponible'); return; }
-      try { bloque = nh.generarBloque(bloqueId, medidas); }
-      catch (e) { _instr('⚠ Error al generar pieza: ' + e.message); return; }
+      _instr('⚠ Pieza no reconocida: ' + bloqueId);
+      return;
     }
 
     // Limpiar canvas
@@ -8450,7 +8447,6 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="js/entrevista-sistema.js"></script>
 <script src="js/materiales.js"></script>
 <script src="js/materiales-ui.js"></script>
-<script src="js/sistemas/nereyda-herrera.js"></script>
 <script src="js/wizard.js"></script>
 <script src="js/notas-usuario.js"></script>
 <script src="js/measurement-profiles.js"></script>

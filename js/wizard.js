@@ -27,87 +27,6 @@ PAT.Wizard = (function () {
     ankle:       { label: 'Tobillo',               placeholder: 'ej. 23' },
   };
 
-  /* ── Catálogo de prendas (agrupado por prenda completa) ─────── */
-  const CATEGORIAS = [
-    {
-      titulo: 'Camisa',
-      icon: '👔',
-      items: [
-        {
-          id: 'camisa-posterior',
-          nombre: 'Espalda',
-          icon: '🔙',
-          desc: 'Parte posterior · NH',
-          campos: ['bust', 'shoulder', 'neck', 'totalLength'],
-        },
-        {
-          id: 'camisa-delantera',
-          nombre: 'Delantera',
-          icon: '👕',
-          desc: 'Parte delantera · NH',
-          campos: ['bust', 'neck', 'shoulder', 'totalLength'],
-        },
-        {
-          id: 'manga-corta-camisa',
-          nombre: 'Manga Corta',
-          icon: '🤏',
-          desc: 'Manga corta · NH',
-          campos: ['bust', 'shoulder', 'sleeveShort', 'armCirc', 'wrist'],
-        },
-        {
-          id: 'manga-larga-camisa',
-          nombre: 'Manga Larga',
-          icon: '💪',
-          desc: 'Manga larga · NH',
-          campos: ['bust', 'shoulder', 'sleeveLength', 'armCirc', 'wrist'],
-        },
-        {
-          id: 'cuello-sport',
-          nombre: 'Cuello Sport',
-          icon: '🏅',
-          desc: 'Cuello camisero · NH',
-          campos: ['neck'],
-        },
-        {
-          id: 'cuello-con-pie',
-          nombre: 'Cuello con Pie',
-          icon: '🪢',
-          desc: 'Cuello con pie · NH',
-          campos: ['neck'],
-        },
-        { id: 'bolsillo-pico',      nombre: 'Bolsillo Pico',      icon: '🔷', desc: 'NH', campos: [] },
-        { id: 'bolsillo-recto',     nombre: 'Bolsillo Recto',     icon: '⬜', desc: 'NH', campos: [] },
-        { id: 'bolsillo-semicurva', nombre: 'Bolsillo Semicurva', icon: '🔵', desc: 'NH', campos: [] },
-      ],
-    },
-    {
-      titulo: 'Blusa / Vestido',
-      icon: '👗',
-      items: [
-        {
-          id: 'blusa-trasera',
-          nombre: 'Espalda',
-          icon: '🔙',
-          desc: 'Parte trasera · NH',
-          campos: ['bust', 'shoulder', 'neck', 'backLength', 'waist', 'hip', 'hipDepth'],
-        },
-        {
-          id: 'manga-corta-vestido',
-          nombre: 'Manga Corta',
-          icon: '🤏',
-          desc: 'Manga corta · NH',
-          campos: ['bust', 'shoulder', 'sleeveShort', 'armCirc', 'wrist'],
-        },
-        {
-          id: 'manga-larga-vestido',
-          nombre: 'Manga Larga',
-          icon: '💪',
-          desc: 'Manga larga · NH',
-          campos: ['bust', 'shoulder', 'sleeveLength', 'armCirc', 'wrist'],
-        },
-      ],
-    },
-  ];
 
   let _pieza        = null; // pieza seleccionada
   let _CATS_CUSTOM  = [];   // categorías cargadas dinámicamente de sistemas propios
@@ -169,11 +88,24 @@ PAT.Wizard = (function () {
 
   function _renderStep1() {
     const el = document.getElementById('wiz-categories');
-    const todasCats = [
-      ...CATEGORIAS,
-      ..._CATS_CUSTOM,
-    ];
-    el.innerHTML = todasCats.map(cat => `
+    if (!_CATS_CUSTOM.length) {
+      el.innerHTML = `
+        <div style="text-align:center;padding:32px 16px;color:#7a6e9e">
+          <div style="font-size:36px;margin-bottom:12px">🧵</div>
+          <div style="font-size:13px;font-weight:700;color:#c4b5fd;margin-bottom:8px">Aún no tienes un sistema de patronaje</div>
+          <div style="font-size:11px;line-height:1.6;margin-bottom:16px">
+            Crea tu propio sistema en <strong style="color:#a78bfa">Mis Sistemas</strong>.<br>
+            Cada usuario tiene su sistema propio — tus piezas, tus fórmulas.
+          </div>
+          <button onclick="if(PAT.MisSistemasUI)PAT.MisSistemasUI.open()" style="
+            background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;border:none;
+            border-radius:10px;padding:10px 20px;font-size:12px;font-weight:700;
+            cursor:pointer;font-family:inherit
+          ">+ Crear mi sistema</button>
+        </div>`;
+      return;
+    }
+    el.innerHTML = _CATS_CUSTOM.map(cat => `
       <div class="wiz-cat">
         <div class="wiz-cat-title">${cat.icon ? cat.icon + ' ' : ''}${cat.titulo}</div>
         <div class="wiz-items">
@@ -195,7 +127,7 @@ PAT.Wizard = (function () {
 
   /* ── Step 2 — medidas ──────────────────────────────────────── */
   function _selectPrenda(id) {
-    const todasPiezas = [...CATEGORIAS, ..._CATS_CUSTOM].flatMap(c => c.items);
+    const todasPiezas = _CATS_CUSTOM.flatMap(c => c.items);
     _pieza = todasPiezas.find(p => p.id === id);
     if (!_pieza) return;
 
@@ -204,7 +136,6 @@ PAT.Wizard = (function () {
     document.getElementById('wiz-pieza-nombre').textContent = _pieza.nombre;
 
     _renderCampos();
-    _resetTalla();
   }
 
   function _renderCampos() {
@@ -237,51 +168,6 @@ PAT.Wizard = (function () {
     });
   }
 
-  /* ── Carga de talla base (NH) ───────────────────────────────── */
-  function _resetTalla() {
-    const tipoSel  = document.getElementById('wiz-talla-tipo');
-    const valorSel = document.getElementById('wiz-talla-valor');
-    if (!tipoSel || !valorSel) return;
-    tipoSel.value       = '';
-    valorSel.innerHTML  = '';
-    valorSel.style.display = 'none';
-  }
-
-  function _onTallaChange() {
-    const nh = PAT.Sistemas?.NereydaHerrera;
-    const tipoSel  = document.getElementById('wiz-talla-tipo');
-    const valorSel = document.getElementById('wiz-talla-valor');
-    if (!tipoSel || !valorSel) return;
-
-    const tipo = tipoSel.value;
-    if (!tipo || !nh) { valorSel.style.display = 'none'; return; }
-
-    const tallas = tipo === 'dama'
-      ? nh.tallasDisponibles.dama
-      : nh.tallasDisponibles.caballero;
-
-    valorSel.innerHTML = tallas.map(t => `<option value="${t}">${t}</option>`).join('');
-    valorSel.style.display = '';
-  }
-
-  function _onCargarTalla() {
-    const nh = PAT.Sistemas?.NereydaHerrera;
-    if (!nh || !_pieza) return;
-
-    const tipo  = document.getElementById('wiz-talla-tipo')?.value;
-    const talla = document.getElementById('wiz-talla-valor')?.value;
-    if (!tipo || !talla) { alert('Selecciona tipo y talla primero.'); return; }
-
-    const m = tipo === 'dama'
-      ? nh.getMedidasDama(talla)
-      : nh.getMedidasCaballero(talla);
-    if (!m) return;
-
-    _pieza.campos.forEach(c => {
-      const inp = document.getElementById('wiz-m-' + c);
-      if (inp && m[c] != null) inp.value = m[c];
-    });
-  }
 
   /* ── Trazar ─────────────────────────────────────────────────── */
   function _getMedidas() {
@@ -484,17 +370,6 @@ PAT.Wizard = (function () {
               <h3 id="wiz-pieza-nombre"></h3>
             </div>
 
-            <div class="wiz-talla-row">
-              <label>Cargar talla base:</label>
-              <select id="wiz-talla-tipo">
-                <option value="">— ingresar manual —</option>
-                <option value="dama">Dama (NH)</option>
-                <option value="caballero">Caballero (NH)</option>
-              </select>
-              <select id="wiz-talla-valor" style="display:none"></select>
-              <button id="wiz-cargar-talla">Cargar</button>
-            </div>
-
             <div id="wiz-campos" class="wiz-campos-grid"></div>
 
             <div class="wiz-footer">
@@ -512,8 +387,6 @@ PAT.Wizard = (function () {
     div.addEventListener('click', e => { if (e.target === div) close(); });
     document.getElementById('wiz-back').addEventListener('click', _showStep1);
     document.getElementById('wiz-en-blanco').addEventListener('click', _trazarEnBlanco);
-    document.getElementById('wiz-talla-tipo').addEventListener('change', _onTallaChange);
-    document.getElementById('wiz-cargar-talla').addEventListener('click', _onCargarTalla);
     document.getElementById('wiz-trazar').addEventListener('click', _trazar);
 
     _renderStep1();
