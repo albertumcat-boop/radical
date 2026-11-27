@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketplace · PatrónAI — Patrones y Cursos de Creadores</title>
+<meta name="description" content="Descubre patrones, cursos y manuales de costura creados por diseñadores y ateliers de PatrónAI.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%238b5cf6'/><text y='.9em' font-size='80' x='10'>🧵</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#0e0e1a;color:#e2e8f0;min-height:100vh}
+
+/* ── Nav ── */
+.mk-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid #1e1e30;position:sticky;top:0;background:#0e0e1a;z-index:100;backdrop-filter:blur(8px)}
+.mk-logo{font-size:1.1rem;font-weight:800;color:#e2e8f0;display:flex;align-items:center;gap:8px;text-decoration:none}
+.mk-logo span{color:#a78bfa}
+.mk-nav-links{display:flex;gap:8px}
+.mk-nav-link{padding:7px 14px;background:none;border:1.5px solid #2e2e45;border-radius:8px;color:#9ca3af;font-size:.82rem;cursor:pointer;text-decoration:none;transition:all .2s;font-family:inherit}
+.mk-nav-link:hover{color:#e2e8f0;border-color:#8b5cf6;background:rgba(139,92,246,.08)}
+.mk-nav-link.cta{background:#8b5cf6;border-color:#8b5cf6;color:#fff;font-weight:700}
+.mk-nav-link.cta:hover{background:#7c3aed}
+
+/* ── Hero ── */
+.mk-hero{text-align:center;padding:64px 24px 40px;max-width:720px;margin:0 auto}
+.mk-hero h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;line-height:1.1;margin-bottom:16px;background:linear-gradient(135deg,#ede9fe 0%,#a78bfa 60%,#60a5fa 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.mk-hero p{color:#9ca3af;font-size:1.05rem;line-height:1.6;margin-bottom:28px}
+.mk-stats{display:flex;gap:24px;justify-content:center;flex-wrap:wrap}
+.mk-stat{text-align:center}
+.mk-stat-num{font-size:1.8rem;font-weight:800;color:#a78bfa}
+.mk-stat-label{font-size:.75rem;color:#6b7280;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+
+/* ── Search + filters ── */
+.mk-toolbar{max-width:1100px;margin:0 auto;padding:0 24px 24px;display:flex;flex-direction:column;gap:14px}
+.mk-search-wrap{position:relative}
+.mk-search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#6b7280;font-size:1rem;pointer-events:none}
+#mk-search{width:100%;padding:11px 14px 11px 42px;background:#12121f;border:1.5px solid #2e2e45;border-radius:12px;color:#e2e8f0;font-size:.9rem;outline:none;transition:border-color .2s;font-family:inherit}
+#mk-search:focus{border-color:#8b5cf6}
+#mk-search::placeholder{color:#4b5563}
+.mk-filters{display:flex;gap:8px;flex-wrap:wrap}
+.mk-filter{padding:7px 16px;background:none;border:1.5px solid #2e2e45;border-radius:8px;color:#9ca3af;font-size:.82rem;cursor:pointer;transition:all .2s;font-family:inherit;white-space:nowrap}
+.mk-filter:hover{color:#e2e8f0;border-color:#8b5cf6}
+.mk-filter.active{background:#8b5cf6;border-color:#8b5cf6;color:#fff;font-weight:700}
+
+/* ── Grid ── */
+#mk-grid{max-width:1100px;margin:0 auto;padding:0 24px 64px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+
+/* ── Cards ── */
+.mk-card{background:#12121f;border:1px solid #1e1e30;border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;display:flex;flex-direction:column}
+.mk-card:hover{transform:translateY(-4px);border-color:#8b5cf6;box-shadow:0 12px 40px rgba(139,92,246,.2)}
+.mk-card-img{width:100%;height:160px;background:#0e0e1a;overflow:hidden;position:relative;flex-shrink:0}
+.mk-card-body{padding:14px 16px;flex:1;display:flex;flex-direction:column;gap:6px}
+.mk-tipo{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#a78bfa}
+.mk-nombre{font-size:.95rem;font-weight:700;color:#e2e8f0;line-height:1.3}
+.mk-desc{font-size:.78rem;color:#6b7280;line-height:1.5;flex:1}
+.mk-vendidos{font-size:.72rem;color:#34d399;margin-top:4px}
+.mk-card-footer{padding:10px 16px 14px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #1e1e30}
+.mk-precio{font-size:1rem;font-weight:800;color:#34d399}
+.mk-btn{padding:6px 14px;background:#8b5cf6;border:none;border-radius:7px;color:#fff;font-size:.78rem;font-weight:700;cursor:pointer;transition:background .2s;font-family:inherit}
+.mk-btn:hover{background:#7c3aed}
+
+/* ── Skeleton ── */
+.mk-skel{background:linear-gradient(90deg,#12121f 25%,#1e1e30 50%,#12121f 75%);background-size:200% 100%;animation:mk-shimmer 1.5s infinite;border-radius:14px;height:280px}
+@keyframes mk-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ── Empty ── */
+.mk-empty{text-align:center;padding:64px 24px;color:#4b5563;font-size:.95rem;line-height:1.6}
+
+/* ── Footer ── */
+.mk-footer{text-align:center;padding:32px 24px;border-top:1px solid #1e1e30;color:#374151;font-size:.8rem}
+.mk-footer a{color:#8b5cf6;text-decoration:none}
+
+@media(max-width:600px){
+  .mk-nav{padding:12px 16px}
+  .mk-nav-links{gap:6px}
+  .mk-nav-link{padding:6px 10px;font-size:.75rem}
+  #mk-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:0 16px 48px}
+  .mk-hero{padding:40px 16px 32px}
+}
+</style>
+</head>
+<body>
+
+<nav class="mk-nav">
+  <a class="mk-logo" href="/tienda.html">🧵 <span>PatrónAI</span> Marketplace</a>
+  <div class="mk-nav-links">
+    <a class="mk-nav-link" href="/tienda.html">Tienda oficial</a>
+    <a class="mk-nav-link" href="/app">App</a>
+    <a class="mk-nav-link cta" href="/app">Vender →</a>
+  </div>
+</nav>
+
+<div class="mk-hero">
+  <h1>Descubre patrones y cursos de creadores</h1>
+  <p>El marketplace de PatrónAI reúne patrones, cursos, manuales y más de diseñadores y ateliers.</p>
+  <div class="mk-stats">
+    <div class="mk-stat">
+      <div class="mk-stat-num" id="mk-stat-total">—</div>
+      <div class="mk-stat-label">productos</div>
+    </div>
+    <div class="mk-stat">
+      <div class="mk-stat-num" id="mk-stat-vendors">—</div>
+      <div class="mk-stat-label">creadores</div>
+    </div>
+  </div>
+</div>
+
+<div class="mk-toolbar">
+  <div class="mk-search-wrap">
+    <span class="mk-search-icon">🔍</span>
+    <input type="search" id="mk-search" placeholder="Buscar patrones, cursos, manuales…" autocomplete="off">
+  </div>
+  <div class="mk-filters">
+    <button class="mk-filter active" onclick="Marketplace.filter('all',this)">Todos</button>
+    <button class="mk-filter" onclick="Marketplace.filter('patron',this)">📐 Patrones</button>
+    <button class="mk-filter" onclick="Marketplace.filter('curso',this)">🎓 Cursos</button>
+    <button class="mk-filter" onclick="Marketplace.filter('manual',this)">📄 Manuales</button>
+    <button class="mk-filter" onclick="Marketplace.filter('fisico',this)">👕 Físicos</button>
+    <button class="mk-filter" onclick="Marketplace.filter('insumo',this)">🧵 Insumos</button>
+  </div>
+</div>
+
+<div id="mk-grid"></div>
+
+<footer class="mk-footer">
+  PatrónAI Marketplace &nbsp;·&nbsp; <a href="/tienda.html">Tienda oficial</a> &nbsp;·&nbsp; <a href="/app">Abrir la app</a>
+</footer>
+
+<!-- Firebase compat SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="/js/marketplace.js"></script>
+
+</body>
+</html>

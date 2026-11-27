@@ -4,7 +4,7 @@
  * Versión: debe actualizarse en cada deploy para invalidar caché.
  */
 
-const CACHE_STATIC = 'patronai-static-v153';
+const CACHE_STATIC = 'patronai-static-v154';
 
 // Assets que se cachean en la instalación
 const STATIC_ASSETS = [
@@ -72,6 +72,9 @@ const STATIC_ASSETS = [
   '/js/tienda.js',
   '/admin.html',
   '/js/tienda-admin.js',
+  '/marketplace.html',
+  '/js/marketplace.js',
+  '/js/resenas.js',
 ];
 
 // URLs que NUNCA se cachean (siempre van a la red)
@@ -89,7 +92,7 @@ function shouldNeverCache(url) {
 
 // ── Instalación: cachear assets estáticos ────────────────────────
 self.addEventListener('install', event => {
-  console.log('[SW] Instalando PatrónAI v153...');
+  console.log('[SW] Instalando PatrónAI v154...');
   event.waitUntil(
     caches.open(CACHE_STATIC).then(cache => {
       return cache.addAll(STATIC_ASSETS);

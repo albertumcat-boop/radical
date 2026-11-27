@@ -629,6 +629,19 @@ function _cardHTML(p) {
 
   const popularBadge = p.popular ? `<span class="card-popular">⭐ Popular</span>` : '';
 
+  // Vendor mode + digital product → Stripe direct checkout
+  const _DIGITAL = new Set(['patron','curso','manual']);
+  const isVendorDigital = _VENDOR_UID && _DIGITAL.has(p.cat || p.tipo);
+
+  let buyBtnHTML;
+  if (_purchasedIds.has(p.id)) {
+    buyBtnHTML = `<button class="buy-btn" style="background:#2a9d5c" onclick="event.stopPropagation();Shop.openModal('${p.id}')">Descargar</button>`;
+  } else if (isVendorDigital) {
+    buyBtnHTML = `<button class="buy-btn" style="background:#7c3aed" onclick="event.stopPropagation();Shop._stripeCheckout('${p.id}')">💳 $${price.toFixed(2)}</button>`;
+  } else {
+    buyBtnHTML = `<button class="buy-btn${isInCart?' outline':''}" onclick="event.stopPropagation();Shop.addToCart('${p.id}')">${isInCart ? '✓ En carrito' : 'Agregar'}</button>`;
+  }
+
   return `<div class="product-card" onclick="Shop.openModal('${p.id}')">
     <div class="card-preview">
       ${media}
@@ -649,10 +662,7 @@ function _cardHTML(p) {
           : `<span class="price-current">$${price.toFixed(2)}</span>${p.oldPrice ? `<span class="price-old">$${p.oldPrice.toFixed(2)}</span>` : ''}`
         }
       </div>
-      ${_purchasedIds.has(p.id)
-        ? `<button class="buy-btn" style="background:#2a9d5c" onclick="event.stopPropagation();Shop.openModal('${p.id}')">Descargar</button>`
-        : `<button class="buy-btn${isInCart?' outline':''}" onclick="event.stopPropagation();Shop.addToCart('${p.id}')">${isInCart ? '✓ En carrito' : 'Agregar'}</button>`
-      }
+      ${buyBtnHTML}
     </div>
   </div>`;
 }
@@ -956,6 +966,84 @@ async function submitPayOrder() {
   }
 }
 
+// ── STRIPE CHECKOUT (vendor mode, digital products) ──────────────
+async function _stripeCheckout(productId) {
+  const p = _products.find(x => x.id === productId);
+  if (!p) return;
+  if (!_VENDOR_UID) { _toast('Solo disponible en tiendas de vendedores', 'info'); return; }
+  _toast('Redirigiendo al pago…', 'info');
+  try {
+    const res = await fetch('/api/marketplace-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        productId: p.id,
+        vendorUid: _VENDOR_UID,
+        nombre: p.name,
+        precio: _effectivePrice(p),
+        tipo: p.cat || p.tipo,
+        buyerEmail: _user?.email || null,
+      }),
+    });
+    const data = await res.json();
+    if (data.url) {
+      window.location.href = data.url;
+    } else {
+      _toast('Error al iniciar pago: ' + (data.error || 'intenta de nuevo'), 'error');
+    }
+  } catch (e) {
+    _toast('Error de red: ' + e.message, 'error');
+  }
+}
+
+// ── DOWNLOAD MODAL (after Stripe success ?pago=ok) ────────────────
+function _showDownloadModal(productId, sessionId) {
+  let ov = document.getElementById('dl-modal-overlay');
+  if (ov) ov.remove();
+
+  ov = document.createElement('div');
+  ov.id = 'dl-modal-overlay';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px';
+  ov.innerHTML = `<div style="background:#0e0e1a;border:1px solid #2e2e45;border-radius:16px;padding:32px 28px;max-width:400px;width:100%;text-align:center">
+    <div style="font-size:2.5rem;margin-bottom:12px">🎉</div>
+    <h3 style="color:#e2e8f0;font-size:1.2rem;margin-bottom:8px">¡Pago completado!</h3>
+    <p style="color:#9ca3af;font-size:.85rem;margin-bottom:24px">Tu archivo está listo para descargar.</p>
+    <button id="dl-download-btn" onclick="Shop._triggerDownload('${productId}','${sessionId}',this)"
+      style="width:100%;padding:14px;background:#8b5cf6;border:none;border-radius:10px;color:#fff;font-size:.95rem;font-weight:700;cursor:pointer;margin-bottom:10px">
+      ⬇ Descargar archivo
+    </button>
+    <button onclick="document.getElementById('dl-modal-overlay').remove()"
+      style="background:none;border:none;color:#6b7280;font-size:.8rem;cursor:pointer">Cerrar</button>
+  </div>`;
+  document.body.appendChild(ov);
+}
+
+async function _triggerDownload(productId, sessionId, btn) {
+  if (!_VENDOR_UID) return;
+  btn.disabled = true; btn.textContent = 'Generando link…';
+  try {
+    const res = await fetch(`/api/get-download?sessionId=${encodeURIComponent(sessionId)}&productId=${encodeURIComponent(productId)}&vendorUid=${encodeURIComponent(_VENDOR_UID)}`);
+    const data = await res.json();
+    if (data.downloadUrl) {
+      const a = document.createElement('a');
+      a.href = data.downloadUrl;
+      a.download = data.fileName || 'archivo';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      btn.textContent = '✓ Descargando…';
+    } else {
+      btn.textContent = '⬇ Descargar archivo';
+      btn.disabled = false;
+      _toast('Error: ' + (data.error || 'no se pudo obtener el archivo'), 'error');
+    }
+  } catch (e) {
+    btn.textContent = '⬇ Descargar archivo';
+    btn.disabled = false;
+    _toast('Error de red: ' + e.message, 'error');
+  }
+}
+
 // ── FILTER & SEARCH ───────────────────────────────────────────────
 function filter(cat, el) {
   _currentFilter = cat;
@@ -984,10 +1072,16 @@ function _init() {
   _initFirebase();
   _loadCart();
   _renderGrid();
-  // Check ?payment=success
+  // Check ?payment=success (legacy Lemon Squeezy flow)
   if (new URLSearchParams(location.search).get('payment') === 'success') {
     _cart = []; _saveCart();
     _toast('¡Pago exitoso! Revisa tu email para acceder a tus descargas.', 'success');
+  }
+  // Check ?pago=ok&pid=X&session_id=Y (Stripe marketplace flow)
+  const _sp = new URLSearchParams(location.search);
+  if (_sp.get('pago') === 'ok' && _sp.get('session_id') && _sp.get('pid')) {
+    _cart = []; _saveCart();
+    _showDownloadModal(_sp.get('pid'), _sp.get('session_id'));
   }
   // Afiliado banner
   if (_aff) {
@@ -1138,6 +1232,6 @@ async function submitSell() {
 function _esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 // ── PUBLIC API ────────────────────────────────────────────────────
-window.Shop = { openModal, closeModal, toggleCart, closeCart, addToCart, removeFromCart, checkout, closePayModal, submitPayOrder, filter, search, openSellModal, closeSellModal, submitSell, _crf_coverChange, _crf_filesChange, _crf_removeFile };
+window.Shop = { openModal, closeModal, toggleCart, closeCart, addToCart, removeFromCart, checkout, closePayModal, submitPayOrder, filter, search, openSellModal, closeSellModal, submitSell, _crf_coverChange, _crf_filesChange, _crf_removeFile, _stripeCheckout, _triggerDownload };
 
 })();

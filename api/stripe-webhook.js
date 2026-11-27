@@ -14,7 +14,7 @@
 
 const Stripe = require('stripe');
 const { initializeApp, getApps, cert } = require('firebase-admin/app');
-const { getFirestore } = require('firebase-admin/firestore');
+const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 
 // ── Firebase Admin — inicializar una sola vez ─────────────────────────
 let db;
@@ -68,8 +68,48 @@ module.exports = async (req, res) => {
         const tier          = session.metadata?.tier;
         const affiliateCode = session.metadata?.affiliate;
         const amount        = (session.amount_total || 0) / 100;
+        const purchaseType  = session.metadata?.purchase_type;
 
-        console.log(`[Webhook] Pago completado: user=${userId}, tier=${tier}, amount=$${amount}`);
+        console.log(`[Webhook] Pago completado: user=${userId}, tier=${tier}, amount=$${amount}, type=${purchaseType}`);
+
+        // ── Marketplace product purchase ──────────────────────────────
+        if (purchaseType === 'marketplace') {
+          const { productId, vendorUid } = session.metadata;
+          if (productId && vendorUid) {
+            const batch = db.batch();
+
+            // Registrar venta en la subcollección del vendedor
+            const ventaRef = db.collection('users').doc(vendorUid).collection('ventas').doc();
+            batch.set(ventaRef, {
+              productId,
+              tipo:          session.metadata.tipo || 'patron',
+              monto:         amount,
+              moneda:        session.currency || 'usd',
+              buyerEmail:    session.customer_email || null,
+              stripeSessionId: session.id,
+              createdAt:     new Date(),
+            });
+
+            // Incrementar contador de vendidos en el producto
+            const prodRef = db.collection('users').doc(vendorUid).collection('tienda').doc(productId);
+            batch.update(prodRef, { vendidos: FieldValue.increment(1) });
+
+            await batch.commit().catch(() => {
+              // Fallback si FieldValue no está disponible en este import
+              return ventaRef.set({
+                productId,
+                tipo:          session.metadata.tipo || 'patron',
+                monto:         amount,
+                moneda:        session.currency || 'usd',
+                buyerEmail:    session.customer_email || null,
+                stripeSessionId: session.id,
+                createdAt:     new Date(),
+              });
+            });
+            console.log(`[Webhook] Venta marketplace registrada: ${vendorUid}/${productId}`);
+          }
+          break;
+        }
 
         if (userId && (tier === 'pro' || tier === 'expert')) {
           await db.collection('users').doc(userId).set(
