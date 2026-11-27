@@ -120,7 +120,7 @@ body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px
 .m-btn{
   width:20px;height:22px;background:var(--inp);border:1px solid var(--brd);
   color:var(--tx3);border-radius:4px;cursor:pointer;font-size:13px;font-weight:700;
-  display:flex;align-items:center;justify-content:center;transition:all .12s;
+  display:flex;align-items:center;justify-content:center;
   opacity:0;transition:opacity .15s,background .12s,border-color .12s,color .12s;
 }
 .m-row:hover .m-btn,.m-row:focus-within .m-btn{opacity:1}
@@ -1760,7 +1760,6 @@ select.dv6-pi{white-space:normal} /* en <select> el atributo no aplica al contro
     <div class="dv6-sep tb-sec"></div>
     <button class="tb tb-sec" id="dv6-bgimg-btn" style="border-color:rgba(124,58,237,.4);color:#7c3aed" title="Trazar sobre una imagen de referencia">🖼️ Imagen</button>
     <button class="tb tb-sec" id="dv6-help-btn" style="border-color:rgba(251,191,36,.4);color:#fbbf24" title="Ver tutoriales y guía de uso">❓ Ayuda</button>
-    <input type="file" id="dv6-bgimg-file" accept="image/*" style="display:none">
     <div class="dv6-sep" style="margin-left:auto"></div>
     <button class="tb" id="dv6-more-btn" title="Mostrar más herramientas"
       onclick="(function(b){var tb=b.closest('.dv6-tb');tb.classList.toggle('expanded');b.textContent=tb.classList.contains('expanded')?'▲ Menos':'••• Más';})(this)"
@@ -2244,7 +2243,7 @@ select.dv6-pi{white-space:normal} /* en <select> el atributo no aplica al contro
 
         <!-- Más opciones (todo lo avanzado, colapsado) -->
         <div style="position:relative;margin-top:6px">
-          <button class="dv6-fb sec" id="dv6-more-btn" style="width:100%;display:flex;justify-content:center;align-items:center;gap:6px">⋯ Más opciones</button>
+          <button class="dv6-fb sec" id="dv6-mas-opciones-btn" style="width:100%;display:flex;justify-content:center;align-items:center;gap:6px">⋯ Más opciones</button>
           <div id="dv6-more-menu" style="display:none;position:absolute;left:0;right:0;bottom:calc(100% + 4px);background:#19162c;border:1px solid #332d54;border-radius:8px;padding:6px;box-shadow:0 8px 28px rgba(0,0,0,.5);z-index:50;flex-direction:column;gap:4px">
             <button class="dv6-fb sec" id="dv6-print-btn" title="PDF a escala 1:1 para imprimir">🖨 Imprimir esta pieza</button>
             <button class="dv6-fb sec" id="dv6-print-all-btn" title="Genera un PDF con cada pieza guardada en sección separada">🖨 PDF todas las piezas</button>
@@ -2800,7 +2799,7 @@ select.dv6-pi{white-space:normal} /* en <select> el atributo no aplica al contro
     if (addSampleBtn) addSampleBtn.onclick = _addSample;
     const viewSamplesBtn = document.getElementById('dv6-viewsamples-btn');
     if (viewSamplesBtn) viewSamplesBtn.onclick = _verMuestras;
-    const moreBtn  = document.getElementById('dv6-more-btn');
+    const moreBtn  = document.getElementById('dv6-mas-opciones-btn');
     const moreMenu = document.getElementById('dv6-more-menu');
     if (moreBtn && moreMenu) {
       moreBtn.onclick = (e) => {
@@ -5296,39 +5295,6 @@ select.dv6-pi{white-space:normal} /* en <select> el atributo no aplica al contro
     setTimeout(() => document.addEventListener('click', function _close(e) {
       if (!popup.contains(e.target)) { popup.remove(); document.removeEventListener('click', _close); }
     }), 100);
-  }
-
-  function _initPointRefBuilder(){
-    // Reemplazado por ancla con clic derecho (_showAnchorPopup).
-    function _refresh(){}
-
-    // Toggle ON/OFF sección "Desde otro punto"
-    let _fb2Active = true;
-    const fb2Toggle = document.getElementById('dv6-fb2-toggle');
-    const fb2Body   = document.getElementById('dv6-fb2-body');
-    function _fb2SetActive(on) {
-      _fb2Active = on;
-      if (fb2Toggle) {
-        fb2Toggle.textContent = on ? 'ON' : 'OFF';
-        fb2Toggle.style.background = on ? '#1a3a1a' : '#3a1a1a';
-        fb2Toggle.style.borderColor = on ? '#2d6a2d' : '#6a2d2d';
-        fb2Toggle.style.color       = on ? '#4ade80' : '#f87171';
-      }
-      if (fb2Body) {
-        fb2Body.style.opacity = on ? '1' : '0.35';
-        fb2Body.querySelectorAll('input,select,button').forEach(el => {
-          el.disabled = !on;
-        });
-      }
-    }
-    if (fb2Toggle) {
-      fb2Toggle.addEventListener('click', () => _fb2SetActive(!_fb2Active));
-    }
-    // Exponer estado para que _insertar lo consulte
-    window._fb2IsActive = () => _fb2Active;
-
-    _refresh();
-    return {refresh:_refresh};
   }
 
   // ════════════════════════════════════════════════════════════
