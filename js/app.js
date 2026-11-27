@@ -50,24 +50,7 @@ PAT.App = (function () {
     showHideRows();
     generate();
     setTimeout(fitScreen, 350);
-    _maybeShowWizard();
     console.log('[PatrónAI] ✓ App lista');
-  }
-
-  function _maybeShowWizard() {
-    try {
-      if (localStorage.getItem('patronai_wizard_seen')) return;
-      const m = state.measures;
-      const def = PAT.DEFAULT_MEASURES || {};
-      const isDefault = Object.keys(def).every(k => !m[k] || m[k] === def[k]);
-      if (!isDefault) return;
-      setTimeout(() => {
-        if (PAT.Wizard) {
-          PAT.Wizard.open();
-          localStorage.setItem('patronai_wizard_seen', '1');
-        }
-      }, 800);
-    } catch (_) {}
   }
 
   // ─── BOTONES DE PRENDA ─────────────────────────────────────────

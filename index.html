@@ -81,13 +81,18 @@ body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px
 .garment-dd.open .gdd-car{transform:rotate(180deg)}
 
 /* Menús desplegables genéricos del sidebar (Patronaje avanzado, Recursos, Mi Equipo) */
-.sb-dd-toggle{display:flex;align-items:center;gap:6px;width:100%;background:transparent;border:1px solid #2e2e45;
-  border-radius:9px;padding:9px 12px;cursor:pointer;font-size:12px;font-weight:700;text-align:left}
-.sb-dd-toggle:hover{background:rgba(255,255,255,.03)}
-.sb-dd-toggle .sb-dd-car{margin-left:auto;font-size:10px;transition:.2s}
-.sb-dd-toggle.open .sb-dd-car{transform:rotate(180deg)}
-.sb-dd-panel{display:flex;flex-direction:column;gap:7px;max-height:0;overflow:hidden;transition:max-height .2s ease}
-.sb-dd-panel.open{max-height:600px;padding-top:7px}
+.sb-dd-toggle{
+  display:flex;align-items:center;gap:8px;width:100%;
+  background:var(--bg2);border:1.5px solid var(--brd);
+  border-radius:10px;padding:10px 13px;cursor:pointer;font-size:12px;font-weight:700;
+  text-align:left;color:var(--tx2);transition:all .18s;
+}
+.sb-dd-toggle:hover{background:var(--inp);border-color:rgba(139,92,246,.35);color:var(--tx)}
+.sb-dd-toggle.open{background:rgba(139,92,246,.08);border-color:rgba(139,92,246,.4);color:var(--tx)}
+.sb-dd-toggle .sb-dd-car{margin-left:auto;font-size:10px;transition:.25s;opacity:.6}
+.sb-dd-toggle.open .sb-dd-car{transform:rotate(180deg);opacity:1}
+.sb-dd-panel{display:flex;flex-direction:column;gap:7px;max-height:0;overflow:hidden;transition:max-height .25s ease}
+.sb-dd-panel.open{max-height:600px;padding-top:8px}
 .garment-btn{
   background:var(--surface);border:1.5px solid var(--brd);border-radius:var(--r);
   padding:9px 4px;cursor:pointer;display:flex;flex-direction:column;
@@ -207,19 +212,35 @@ body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px
 
 /* ── Sidebar buttons ── */
 .sb-btn{
-  width:100%;padding:10px;border-radius:var(--r);border:none;cursor:pointer;
+  width:100%;padding:11px 10px;border-radius:var(--r);border:none;cursor:pointer;
   font-size:12px;font-weight:600;font-family:var(--font);
   display:flex;align-items:center;justify-content:center;gap:7px;
-  transition:all .18s var(--ease);
+  transition:all .18s var(--ease);min-height:40px;
 }
 .sb-btn.prim{
   background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;
-  box-shadow:0 4px 14px rgba(184,107,46,.35);
+  box-shadow:0 4px 14px rgba(184,107,46,.35);font-size:13px;padding:13px 10px;
 }
-.sb-btn.prim:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(184,107,46,.45)}
-.sb-btn.gold{background:linear-gradient(135deg,var(--gold),var(--acc2));color:#fff}
-.sb-btn.ghost{background:transparent;border:1.5px solid var(--brd);color:var(--tx3)}
-.sb-btn.ghost:hover{border-color:var(--acc2);color:var(--acc);background:var(--accbg)}
+.sb-btn.prim:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(184,107,46,.5);filter:brightness(1.08)}
+.sb-btn.gold{
+  background:linear-gradient(135deg,#c49830,#a06828);color:#fff;
+  box-shadow:0 3px 12px rgba(196,152,48,.3);
+}
+.sb-btn.gold:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(196,152,48,.45);filter:brightness(1.08)}
+.sb-btn.ghost{
+  background:rgba(139,92,246,.07);border:1.5px solid rgba(139,92,246,.22);
+  color:#a78bfa;
+}
+.sb-btn.ghost:hover{
+  border-color:rgba(139,92,246,.5);color:#ede9fe;
+  background:rgba(139,92,246,.14);transform:translateY(-1px);
+}
+.sb-btn.ghost.teal{
+  background:rgba(20,184,166,.07);border-color:rgba(20,184,166,.25);color:#2dd4bf;
+}
+.sb-btn.ghost.teal:hover{
+  background:rgba(20,184,166,.14);border-color:rgba(20,184,166,.5);color:#5eead4;transform:translateY(-1px);
+}
 .sb-btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .sb-foot{padding:10px 16px;border-top:1px solid var(--brd);font-size:10px;color:var(--tx4);display:flex;align-items:center;gap:6px;margin-top:auto}
 
@@ -240,13 +261,17 @@ body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px
   display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0;
   box-shadow:0 2px 10px rgba(0,0,0,.07);position:relative;z-index:10;
 }
-.view-tabs{display:flex;gap:2px;background:rgba(0,0,0,.06);border-radius:8px;padding:3px}
+.view-tabs{display:flex;gap:3px;background:rgba(139,92,246,.06);border:1px solid rgba(139,92,246,.18);border-radius:10px;padding:3px}
 .view-btn{
-  display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:6px;
+  display:flex;align-items:center;gap:5px;padding:6px 13px;border-radius:7px;
   border:none;cursor:pointer;font-size:11px;font-weight:600;font-family:var(--font);
-  transition:all .15s;background:transparent;color:var(--tx3);
+  transition:all .18s;background:transparent;color:var(--tx3);min-height:32px;
 }
-.view-btn.active{background:var(--acc);color:#fff;box-shadow:0 2px 8px rgba(184,107,46,.3)}
+.view-btn.active{
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;
+  box-shadow:0 2px 10px rgba(184,107,46,.35);
+}
+.view-btn:not(.active):hover{background:rgba(139,92,246,.1);color:var(--tx2)}
 .tb-info{display:flex;align-items:center;gap:8px;margin-left:6px}
 #pattern-info{font-size:12px;color:var(--tx2);font-family:var(--mono)}
 #piece-count{
@@ -267,6 +292,21 @@ body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px
   font-size:10px;font-weight:800;padding:4px 10px;border-radius:20px;
   letter-spacing:.8px;cursor:pointer;box-shadow:0 2px 8px rgba(196,152,48,.4);
 }
+.tb-nav-icon{
+  display:flex;align-items:center;justify-content:center;
+  width:32px;height:32px;border-radius:9px;
+  background:rgba(255,255,255,.04);border:1px solid var(--brd);
+  color:var(--tx3);text-decoration:none;font-size:15px;transition:all .15s;
+}
+.tb-nav-icon:hover{background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.4);color:var(--tx)}
+.tb-nav-gold{
+  display:flex;align-items:center;gap:5px;
+  padding:0 12px;height:32px;border-radius:9px;
+  background:rgba(196,152,48,.08);border:1px solid rgba(196,152,48,.35);
+  color:var(--gold);text-decoration:none;font-size:11px;font-weight:700;
+  white-space:nowrap;transition:all .15s;
+}
+.tb-nav-gold:hover{background:rgba(196,152,48,.16);border-color:rgba(196,152,48,.6)}
 
 /* ── SVG canvas ── */
 #view-pattern{
@@ -366,6 +406,12 @@ body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px
 
   /* ── Topbar ────────────────────────────────────────────────────── */
   #topbar{padding:0 8px;gap:6px;overflow:hidden}
+  .tb-nav-gold,.tb-nav-icon{display:none!important} /* en móvil están en el sidebar */
+  #menu-mobile{
+    min-width:40px;min-height:40px;display:flex!important;
+    background:rgba(139,92,246,.1);border:1.5px solid rgba(139,92,246,.25);
+    border-radius:10px;padding:8px;color:var(--tx2);
+  }
 
   /* Ocultar zoom (el usuario hace pinch) */
   .zoom-ctrl{display:none!important}
@@ -784,7 +830,7 @@ body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px
       Generar patrón
     </button>
     <button class="sb-btn gold" id="btn-ai-studio">✦ Estudio de Diseño IA</button>
-    <button class="sb-btn ghost" id="btn-drafter">✏ Trazar</button>
+    <button class="sb-btn ghost teal" id="btn-drafter">✏ Trazar</button>
     <a href="/tienda" class="sb-btn ghost" style="display:flex;align-items:center;gap:8px;text-decoration:none;justify-content:center;border-color:rgba(196,152,48,.4);color:var(--gold)">🛍️ Tienda · Patrones y Cursos</a>
 
     <!-- Menú: Archivo (Guardar/Cargar/PDF/Compartir) -->
@@ -866,8 +912,8 @@ body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px
 
     <!-- Nav links -->
     <div style="display:flex;align-items:center;gap:4px;margin-right:6px">
-      <a href="/landing" title="Inicio" style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:none;border:1px solid var(--brd);color:var(--tx3);text-decoration:none;font-size:14px;transition:background .15s" onmouseover="this.style.background='var(--hover)'" onmouseout="this.style.background='none'">⌂</a>
-      <a href="/tienda" title="Tienda" style="display:flex;align-items:center;gap:5px;padding:0 10px;height:30px;border-radius:8px;background:none;border:1px solid rgba(196,152,48,.35);color:var(--gold);text-decoration:none;font-size:11px;font-weight:600;white-space:nowrap;transition:background .15s" onmouseover="this.style.background='rgba(196,152,48,.08)'" onmouseout="this.style.background='none'">🛍️ <span id="tb-tienda-label">Tienda</span></a>
+      <a href="/landing" title="Inicio" class="tb-nav-icon">⌂</a>
+      <a href="/tienda" title="Tienda" class="tb-nav-gold">🛍️ <span id="tb-tienda-label">Tienda</span></a>
     </div>
 
     <!-- Vista buttons (app.js usa data-view) -->
@@ -986,12 +1032,13 @@ body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px
   <div class="m-box" style="max-width:480px;padding:0;overflow:hidden">
 
     <!-- Cabecera -->
-    <div style="background:linear-gradient(135deg,#1a0f35,#2d1b6e);padding:28px 28px 20px;text-align:center">
-      <div style="font-size:28px;margin-bottom:8px">✂️</div>
-      <div style="font-size:18px;font-weight:800;color:#fff;letter-spacing:-.3px">Bienvenida a PatrónAI Pro</div>
-      <div style="font-size:12px;color:#a78bfa;margin-top:5px">Configura tu primer patrón en 3 pasos</div>
+    <div style="background:linear-gradient(145deg,#12082e 0%,#1e0f4a 50%,#2a1565 100%);padding:30px 28px 22px;text-align:center;position:relative;overflow:hidden">
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(139,92,246,.3) 0%,transparent 70%);pointer-events:none"></div>
+      <div style="font-size:36px;margin-bottom:10px;filter:drop-shadow(0 4px 12px rgba(139,92,246,.5))">✂️</div>
+      <div style="font-size:19px;font-weight:800;color:#fff;letter-spacing:-.4px;line-height:1.2">Bienvenida a PatrónAI Pro</div>
+      <div style="font-size:12px;color:#c4b5fd;margin-top:6px;opacity:.85">Configura tu primer patrón en 3 pasos</div>
       <!-- Indicador de pasos -->
-      <div style="display:flex;justify-content:center;gap:8px;margin-top:16px">
+      <div style="display:flex;justify-content:center;gap:10px;margin-top:18px">
         <div class="ob-step-dot active" id="ob-dot-1"></div>
         <div class="ob-step-dot" id="ob-dot-2"></div>
         <div class="ob-step-dot" id="ob-dot-3"></div>
@@ -999,7 +1046,7 @@ body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px
     </div>
 
     <!-- Paso 1: Prenda -->
-    <div class="ob-step" id="ob-step-1" style="padding:24px 28px">
+    <div class="ob-step" id="ob-step-1" style="padding:24px 28px;background:#0f0c1e">
       <div style="font-size:13px;font-weight:700;color:#e8e4f0;margin-bottom:6px">Paso 1 — ¿Qué vas a trazar?</div>
       <div style="font-size:11px;color:#9490b0;margin-bottom:16px">Elige la prenda base. Podrás cambiarla después.</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -1018,7 +1065,7 @@ body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px
     </div>
 
     <!-- Paso 2: Medidas -->
-    <div class="ob-step" id="ob-step-2" style="display:none;padding:24px 28px">
+    <div class="ob-step" id="ob-step-2" style="display:none;padding:24px 28px;background:#0f0c1e">
       <div style="font-size:13px;font-weight:700;color:#e8e4f0;margin-bottom:6px">Paso 2 — Medidas del cliente</div>
       <div style="font-size:11px;color:#9490b0;margin-bottom:16px">Ingresa las medidas en centímetros. Puedes editarlas después.</div>
       <div style="display:flex;flex-direction:column;gap:10px">
@@ -1042,7 +1089,7 @@ body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px
     </div>
 
     <!-- Paso 3: Listo -->
-    <div class="ob-step" id="ob-step-3" style="display:none;padding:24px 28px;text-align:center">
+    <div class="ob-step" id="ob-step-3" style="display:none;padding:24px 28px;text-align:center;background:#0f0c1e">
       <div style="font-size:36px;margin-bottom:12px">🎉</div>
       <div style="font-size:15px;font-weight:800;color:#e8e4f0;margin-bottom:8px">¡Todo listo!</div>
       <div id="ob-summary" style="font-size:12px;color:#9490b0;margin-bottom:6px;line-height:1.7"></div>
@@ -1057,35 +1104,46 @@ body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px
 </div>
 
 <style>
-.ob-step-dot{width:8px;height:8px;border-radius:50%;background:rgba(167,139,250,.25);transition:background .2s}
-.ob-step-dot.active{background:#a78bfa}
+.ob-step-dot{width:8px;height:8px;border-radius:50%;background:rgba(167,139,250,.2);transition:all .25s}
+.ob-step-dot.active{background:#a78bfa;width:22px;border-radius:4px;box-shadow:0 0 8px rgba(167,139,250,.5)}
 .ob-garment-btn{
-  padding:10px 8px;border:1.5px solid #2a2640;border-radius:10px;
-  background:#141420;color:#c4b5fd;font-size:12px;font-family:inherit;
-  cursor:pointer;text-align:center;transition:all .15s;font-weight:500;
+  padding:12px 10px;border:1.5px solid rgba(139,92,246,.25);border-radius:12px;
+  background:rgba(139,92,246,.07);color:#c4b5fd;font-size:12.5px;font-family:inherit;
+  cursor:pointer;text-align:center;transition:all .18s;font-weight:600;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);
 }
-.ob-garment-btn:hover,.ob-garment-btn.selected{
-  border-color:#8b5cf6;background:rgba(139,92,246,.15);color:#ede9fe;
+.ob-garment-btn:hover{
+  border-color:rgba(139,92,246,.55);background:rgba(139,92,246,.14);
+  color:#ede9fe;transform:translateY(-1px);box-shadow:0 4px 14px rgba(139,92,246,.2);
+}
+.ob-garment-btn.selected{
+  border-color:#8b5cf6;background:rgba(139,92,246,.22);color:#ede9fe;
+  box-shadow:0 0 0 3px rgba(139,92,246,.18),0 4px 14px rgba(139,92,246,.25);
 }
 .ob-inp{
-  width:100%;background:#141420;border:1.5px solid #2a2640;
-  color:#e8e4f0;border-radius:8px;padding:8px 10px;font-size:13px;
-  font-family:inherit;outline:none;box-sizing:border-box;
+  width:100%;background:rgba(255,255,255,.05);border:1.5px solid rgba(139,92,246,.25);
+  color:#e8e4f0;border-radius:10px;padding:10px 12px;font-size:14px;
+  font-family:inherit;outline:none;box-sizing:border-box;transition:border-color .15s;
 }
-.ob-inp:focus{border-color:#8b5cf6}
+.ob-inp:focus{border-color:#8b5cf6;background:rgba(139,92,246,.07)}
 .ob-btn-next{
-  padding:10px 22px;border:none;border-radius:9px;
-  background:#8b5cf6;color:#fff;font-family:inherit;
-  font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;
+  padding:12px 26px;border:none;border-radius:10px;
+  background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;font-family:inherit;
+  font-size:13px;font-weight:700;cursor:pointer;transition:all .18s;
+  box-shadow:0 4px 16px rgba(109,40,217,.4);letter-spacing:.02em;
 }
-.ob-btn-next:hover:not(:disabled){background:#7c3aed}
-.ob-btn-next:disabled{opacity:.35;cursor:not-allowed}
+.ob-btn-next:hover:not(:disabled){
+  background:linear-gradient(135deg,#9d6ef8,#7c3aed);
+  transform:translateY(-1px);box-shadow:0 6px 22px rgba(109,40,217,.5);
+}
+.ob-btn-next:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 .ob-btn-back{
-  padding:10px 18px;border:1.5px solid #2a2640;border-radius:9px;
+  padding:11px 18px;border:1.5px solid rgba(139,92,246,.3);border-radius:10px;
   background:transparent;color:#9490b0;font-family:inherit;
   font-size:13px;cursor:pointer;transition:all .15s;
 }
-.ob-btn-back:hover{border-color:#8b5cf6;color:#c4b5fd}
+.ob-btn-back:hover{border-color:#8b5cf6;color:#c4b5fd;background:rgba(139,92,246,.07)}
 </style>
 
 <!-- AI Studio -->
