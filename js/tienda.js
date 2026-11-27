@@ -868,11 +868,12 @@ async function submitPayOrder() {
   msg += `─────────────────────\n`;
   msg += `Por favor envía la captura del comprobante de pago en este chat para activar tus descargas. ¡Gracias! ✂️`;
 
-  _cart = []; _saveCart(); _renderGrid();
   closePayModal(); closeCart();
 
   const waUrl = `https://wa.me/${_WA_NUM}?text=${encodeURIComponent(msg)}`;
   const popup = window.open(waUrl, '_blank');
+  // Vaciar carrito solo después de intentar abrir WhatsApp
+  _cart = []; _saveCart(); _renderGrid();
   if (!popup) {
     _toast('✅ Pedido registrado. Toca aquí para abrir WhatsApp 📲', 'success');
     setTimeout(() => window.open(waUrl, '_blank'), 800);

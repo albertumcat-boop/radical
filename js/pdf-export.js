@@ -86,7 +86,7 @@ PAT.PDFExport = (function() {
 
     const tierId    = PAT.AuthTier.getTierId();
     const needsMark = PAT.AuthTier.needsWatermark();
-    const affiliate = PAT.Affiliate.getActiveAffiliate();
+    const affiliate = PAT.Affiliate?.getActiveAffiliate?.() ?? null;
 
     const paper   = PAT.PAPER[params.paper || 'letter'];
     const margin  = PAT.MARGIN;

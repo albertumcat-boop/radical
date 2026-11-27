@@ -11,7 +11,6 @@ PAT.App = (function () {
     zoom: 1, panX: 0, panY: 0,
     view: 'pattern',
     dragging: false, mx: 0, my: 0,
-    mannequinReady: false,
   };
 
   let _timer = null;
@@ -181,23 +180,8 @@ PAT.App = (function () {
   function switchView(v) {
     state.view = v;
     $$('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
-
-    // IDs nuevos: view-pattern y view-3d
-    const p = $('view-pattern'), t = $('view-3d');
-    if (v === 'pattern') {
-      if (p) { p.classList.add('on'); }
-      if (t) { t.classList.remove('on'); }
-    } else {
-      if (p) { p.classList.remove('on'); }
-      if (t) { t.classList.add('on'); }
-      if (!state.mannequinReady && PAT.Mannequin3D) {
-        PAT.Mannequin3D.init($('three-canvas'));
-        state.mannequinReady = true;
-      }
-      if (PAT.Mannequin3D && state.mannequinReady) {
-        PAT.Mannequin3D.updateGarment(state.garment, state.measures, state.params);
-      }
-    }
+    const p = $('view-pattern');
+    if (p) p.classList.add('on');
   }
 
   // ─── ZOOM ──────────────────────────────────────────────────────
@@ -339,7 +323,8 @@ document.getElementById('logo-mark')?.addEventListener('click', function() {
       openModal('modal-save');
     });
     $('confirm-save')?.addEventListener('click', async () => {
-      const name = $('save-name')?.value.trim() || 'Patrón sin nombre';
+      const name = $('save-name')?.value.trim();
+      if (!name) { toast('Escribe un nombre para el patrón', 'error'); return; }
       try {
         await PAT.Firebase.savePattern(name, {
           garment: state.garment, measures: state.measures, params: state.params,
@@ -384,8 +369,6 @@ document.getElementById('logo-mark')?.addEventListener('click', function() {
     });
 
     // Controles 3D
-    $('btn-3d-reset')    ?.addEventListener('click', () => PAT.Mannequin3D?.resetCamera());
-    $('btn-3d-wireframe')?.addEventListener('click', () => PAT.Mannequin3D?.toggleWireframe());
   }
 
   // ─── AFILIADO ──────────────────────────────────────────────────
@@ -520,9 +503,6 @@ if (overrides && overrides[overrideKey]) {
           seam: state.params.seam, ease: state.params.ease, shirtGender: state.shirtGender,
         });
         updateTopbar();
-        if (state.view === 'viewer3d' && state.mannequinReady) {
-          PAT.Mannequin3D?.updateGarment(state.garment, state.measures, state.params);
-        }
       } catch (err) {
         console.error('[App] Error al generar:', err);
         toast('Error al generar el patrón', 'error');

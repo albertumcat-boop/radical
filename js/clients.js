@@ -314,8 +314,9 @@ PAT.Clients = (function () {
     const list = document.getElementById('cp-list');
     if (!list) return;
     const perfiles = PAT.MeasurementProfiles ? PAT.MeasurementProfiles.listar() : [];
-    const q = (query || '').toLowerCase().trim();
-    const filtrados = q ? perfiles.filter(p => (p.nombre || '').toLowerCase().includes(q) || (p.notas || '').toLowerCase().includes(q)) : perfiles;
+    const _norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const q = _norm(query);
+    const filtrados = q ? perfiles.filter(p => _norm(p.nombre).includes(q) || _norm(p.notas).includes(q)) : perfiles;
 
     if (!filtrados.length) {
       list.innerHTML = `<div class="cp-empty"><span class="cp-empty-icon">👥</span>${q ? 'No se encontraron clientes' : 'Aún no tienes clientes.<br>Pulsa "+ Nuevo cliente" para añadir el primero.'}</div>`;
@@ -406,20 +407,23 @@ PAT.Clients = (function () {
   function loadClient(id) {
     const p = PAT.MeasurementProfiles ? PAT.MeasurementProfiles.obtener(id) : null;
     if (!p) return;
-    // Escribir en inputs de medidas del sidebar
+    const medidas = p.medidas || {};
+    const tieneMedidas = Object.keys(medidas).some(k => medidas[k] > 0);
+    // Limpiar TODOS los inputs primero para evitar mezcla con cliente anterior
     document.querySelectorAll('[data-measure]').forEach(inp => {
-      const val = p.medidas?.[inp.dataset.measure];
-      if (val != null) {
-        inp.value = val;
-        inp.dispatchEvent(new Event('input', { bubbles: true }));
-      }
+      const val = medidas[inp.dataset.measure];
+      inp.value = (val != null && val > 0) ? val : '';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
     });
     // Actualizar select de perfiles
     const sel = document.getElementById('mp-select');
     if (sel) sel.value = id;
     // Actualizar botón del sidebar
     _updateSidebarBtn(id, p.nombre);
-    if (PAT.App) PAT.App.toast('👤 ' + p.nombre + ' — medidas cargadas', 'success');
+    const msg = tieneMedidas
+      ? '👤 ' + p.nombre + ' — medidas cargadas'
+      : '👤 ' + p.nombre + ' — sin medidas configuradas';
+    if (PAT.App) PAT.App.toast(msg, tieneMedidas ? 'success' : 'info');
     close();
   }
 
@@ -428,6 +432,16 @@ PAT.Clients = (function () {
     if (!p) return;
     if (!confirm('¿Eliminar al cliente "' + p.nombre + '"? Esta acción no se puede deshacer.')) return;
     await PAT.MeasurementProfiles.eliminar(id);
+    // Si era el cliente activo, limpiar estado
+    if (_currentClientId() === id) {
+      document.querySelectorAll('[data-measure]').forEach(inp => {
+        inp.value = '';
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      const sel = document.getElementById('mp-select');
+      if (sel) sel.value = '';
+      _updateSidebarBtn(null, 'Sin cliente seleccionado');
+    }
     renderList(document.getElementById('cp-search')?.value || '');
     if (PAT.App) PAT.App.toast('🗑 Cliente eliminado', 'success');
   }
