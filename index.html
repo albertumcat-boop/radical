@@ -844,6 +844,7 @@ body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px
       </div>
       <div class="sb-btn-grid">
         <button class="sb-btn ghost" id="btn-export-pdf">📄 PDF</button>
+        <button class="sb-btn ghost" id="btn-vender-patron" title="Publicar este patrón en mi tienda">💰 Vender</button>
         <button class="sb-btn ghost" id="btn-share">🔗 Compartir</button>
       </div>
     </div>
@@ -855,6 +856,7 @@ body{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:13px
     <div class="sb-dd-panel" id="dd-avanzado">
       <button class="sb-btn ghost" id="btn-bloques" style="border-color:rgba(139,92,246,.4);color:#a78bfa">📚 Mis Bloques Base</button>
       <button class="sb-btn ghost" id="btn-mis-sistemas" style="border-color:rgba(139,92,246,.4);color:#a78bfa">📐 Mis Sistemas</button>
+      <button class="sb-btn ghost" id="btn-mi-tienda" style="border-color:rgba(139,92,246,.4);color:#a78bfa">🛍 Mi Tienda</button>
       <button class="sb-btn ghost" id="btn-manuales" style="border-color:rgba(196,152,48,.4);color:#c49830" onclick="PAT.ManualsUI?.openLibrary()">📖 Mis Manuales</button>
     </div>
 
@@ -8472,6 +8474,8 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="js/paywall.js"></script>
 <script src="js/manuals.js"></script>
 <script src="js/manuals-ui.js"></script>
+<script src="js/mi-tienda.js"></script>
+<script src="js/mi-tienda-ui.js"></script>
 
 <script>
 // ── Inicializar grading selector ──────────────────────

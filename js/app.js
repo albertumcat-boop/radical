@@ -294,6 +294,16 @@ PAT.App = (function () {
       if (PAT.MisSistemasUI) PAT.MisSistemasUI.open();
     });
 
+    // Mi Tienda personal
+    $('btn-mi-tienda')?.addEventListener('click', function() {
+      if (PAT.MiTiendaUI) PAT.MiTiendaUI.open();
+    });
+
+    // Vender patrón actual
+    $('btn-vender-patron')?.addEventListener('click', function() {
+      if (PAT.MiTiendaUI) PAT.MiTiendaUI.publicarPatronActual();
+    });
+
     // Biblioteca de Materiales
     $('btn-materiales')?.addEventListener('click', function() {
       if (PAT.MaterialesUI) PAT.MaterialesUI.open();

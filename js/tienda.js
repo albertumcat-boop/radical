@@ -13,6 +13,10 @@ let _cart = [], _currentFilter = 'all', _searchQuery = '', _activeProduct = null
 let _products = []; // se inicializa tras la declaración de CATALOG
 let _purchasedIds = new Set(); // IDs de productos ya comprados por el usuario
 
+// ── Modo vendedor: ?v={uid} ────────────────────────────────────────
+const _VENDOR_UID = new URLSearchParams(location.search).get('v');
+let _vendorProfile = null;
+
 // Descuento de afiliado activo
 const _aff = (() => {
   try { return JSON.parse(localStorage.getItem('pat_aff') || 'null'); } catch { return null; }
@@ -333,8 +337,12 @@ function _initFirebase() {
     _db   = firebase.firestore ? firebase.firestore() : null;
     _auth = firebase.auth     ? firebase.auth()      : null;
     if (_auth) _auth.onAuthStateChanged(_onAuthChange);
-    // Cargar productos desde Firestore (con imágenes y videos reales)
-    _loadFirestoreProducts().catch(() => {});
+    // Cargar productos desde Firestore o tienda de vendedor
+    if (_VENDOR_UID) {
+      _loadVendorProducts(_VENDOR_UID).catch(() => {});
+    } else {
+      _loadFirestoreProducts().catch(() => {});
+    }
   } catch(e) { console.warn('[Tienda] Firebase init omitido:', e.message); }
 }
 
@@ -360,6 +368,66 @@ async function _loadFirestoreProducts() {
     });
     _renderGrid();
   } catch(e) { console.warn('[Tienda] Firestore productos:', e.message); }
+}
+
+async function _loadVendorProducts(vendorUid) {
+  if (!_db) return;
+  try {
+    const [snap, profileDoc] = await Promise.all([
+      _db.collection('users').doc(vendorUid).collection('tienda').get(),
+      _db.collection('users').doc(vendorUid).get(),
+    ]);
+    _vendorProfile = profileDoc.exists ? profileDoc.data() : null;
+
+    const vendorProducts = snap.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .filter(p => p.activo !== false)
+      .map(p => ({
+        // Map tienda product fields to CATALOG-compatible shape
+        id:        p.id,
+        name:      p.nombre || 'Producto',
+        shortDesc: p.descripcion || '',
+        desc:      p.descripcion || '',
+        price:     parseFloat(p.precio) || 0,
+        cat:       p.tipo || 'patron',
+        icon:      _tipoEmoji(p.tipo),
+        svg:       _tipoSvg(p.tipo),
+        features:  [],
+        files:     p.archivos || [],
+        whatsapp:  p.whatsapp || '',
+        published: true,
+        sortOrder: 0,
+        coverImage: p.imagen || null,
+        gallery: [],
+        videoPreview: null,
+        videoLessons: [],
+        patronData: p.patronData || null,
+      }));
+
+    _products = vendorProducts;
+
+    // Update hero with vendor name
+    const vendorName = _vendorProfile?.displayName || _vendorProfile?.nombre || (_vendorProfile?.email?.split('@')[0]) || 'Vendedor';
+    const heroH1 = document.querySelector('.shop-hero h1');
+    if (heroH1) heroH1.innerHTML = `Tienda de <em>${vendorName}</em>`;
+    const heroSub = document.querySelector('.hero-sub');
+    if (heroSub) heroSub.textContent = `Productos disponibles en la tienda de ${vendorName}.`;
+    const eyebrow = document.querySelector('.hero-eyebrow');
+    if (eyebrow) eyebrow.textContent = 'Tienda personal';
+
+    // Hide "Vender" button — not applicable in vendor view
+    const sellBtn = document.querySelector('.sell-btn');
+    if (sellBtn) sellBtn.style.display = 'none';
+
+    _renderGrid();
+  } catch(e) { console.warn('[Tienda] Vendor products:', e.message); }
+}
+
+function _tipoEmoji(tipo) {
+  return { patron:'📐', curso:'🎓', manual:'📄', fisico:'👕', insumo:'🧵' }[tipo] || '📦';
+}
+function _tipoSvg(tipo) {
+  return { patron:'franela', curso:'curso', manual:'recurso', fisico:'franela', insumo:'recurso' }[tipo] || 'recurso';
 }
 
 function _onAuthChange(user) {
@@ -491,7 +559,7 @@ function _renderCartDrawer() {
 }
 
 function _catLabel(cat) {
-  return {patron:'Patrón digital',curso:'Curso en video',video:'Video curso',pack:'Pack de productos',recurso:'Recurso descargable'}[cat] || cat;
+  return {patron:'Patrón digital',curso:'Curso en video',video:'Video curso',pack:'Pack de productos',recurso:'Recurso descargable',manual:'Manual',fisico:'Prenda física',insumo:'Insumo / material'}[cat] || cat;
 }
 
 // ── PRODUCTS GRID ─────────────────────────────────────────────────
@@ -870,7 +938,13 @@ async function submitPayOrder() {
 
   closePayModal(); closeCart();
 
-  const waUrl = `https://wa.me/${_WA_NUM}?text=${encodeURIComponent(msg)}`;
+  // En modo vendedor usar su WhatsApp; si no, usar el de los productos del carrito o el default
+  let waNum = _WA_NUM;
+  if (_VENDOR_UID && _cart.length > 0) {
+    const firstProduct = _products.find(x => x.id === _cart[0].id);
+    waNum = firstProduct?.whatsapp || _vendorProfile?.whatsapp || _WA_NUM;
+  }
+  const waUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
   const popup = window.open(waUrl, '_blank');
   // Vaciar carrito solo después de intentar abrir WhatsApp
   _cart = []; _saveCart(); _renderGrid();
