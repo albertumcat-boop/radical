@@ -4,7 +4,7 @@
  * Versión: debe actualizarse en cada deploy para invalidar caché.
  */
 
-const CACHE_STATIC = 'patronai-static-v154';
+const CACHE_STATIC = 'patronai-static-v155';
 
 // Assets que se cachean en la instalación
 const STATIC_ASSETS = [
@@ -92,7 +92,7 @@ function shouldNeverCache(url) {
 
 // ── Instalación: cachear assets estáticos ────────────────────────
 self.addEventListener('install', event => {
-  console.log('[SW] Instalando PatrónAI v154...');
+  console.log('[SW] Instalando PatrónAI v155...');
   event.waitUntil(
     caches.open(CACHE_STATIC).then(cache => {
       return cache.addAll(STATIC_ASSETS);
@@ -123,6 +123,9 @@ self.addEventListener('activate', event => {
 //          cache-first solo como respaldo si la red falla ──────────
 self.addEventListener('fetch', event => {
   const url = event.request.url;
+
+  // Ignorar esquemas no-http (chrome-extension://, etc.)
+  if (!url.startsWith('http')) return;
 
   // Nunca cachear APIs, Firebase, Stripe
   if (shouldNeverCache(url)) {
