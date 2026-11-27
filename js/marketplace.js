@@ -13,10 +13,14 @@
 const _TIPO_EMOJI = { patron:'📐', curso:'🎓', manual:'📄', fisico:'👕', insumo:'🧵' };
 const _TIPO_LABEL = { patron:'Patrón', curso:'Curso', manual:'Manual', fisico:'Físico', insumo:'Insumo' };
 
+// Modo vitrina: ?v={uid} muestra solo productos de ese vendedor
+const _VENDOR_UID = new URLSearchParams(location.search).get('v');
+
 let _db = null;
 let _allProducts = [];
 let _currentFilter = 'all';
 let _searchQuery = '';
+let _vendorProfile = null;
 
 function _esc(s) {
   return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -40,21 +44,40 @@ function _initFirebase() {
   } catch (e) { console.warn('[Marketplace] Firebase:', e.message); }
 }
 
+async function _loadVendorProfile(uid) {
+  try {
+    const doc = await _db.collection('users').doc(uid).get();
+    return doc.exists ? doc.data() : null;
+  } catch { return null; }
+}
+
 async function _loadProducts() {
   _showSkeleton();
   if (!_db) { _showError('Firebase no disponible'); return; }
 
   try {
-    // collectionGroup requires the composite index noted above
-    const snap = await _db.collectionGroup('tienda')
-      .where('activo', '==', true)
-      .orderBy('createdAt', 'desc')
-      .limit(100)
-      .get();
+    let snap;
+    if (_VENDOR_UID) {
+      // Modo vitrina: solo productos de este vendedor
+      snap = await _db.collection('users').doc(_VENDOR_UID)
+        .collection('tienda')
+        .where('activo', '==', true)
+        .orderBy('createdAt', 'desc')
+        .get();
+
+      _vendorProfile = await _loadVendorProfile(_VENDOR_UID);
+      _renderVendorHeader(_VENDOR_UID, _vendorProfile);
+    } else {
+      // Marketplace global: collectionGroup (requiere índice compuesto)
+      snap = await _db.collectionGroup('tienda')
+        .where('activo', '==', true)
+        .orderBy('createdAt', 'desc')
+        .limit(100)
+        .get();
+    }
 
     _allProducts = snap.docs.map(d => {
       const data = d.data();
-      // Extract vendorUid from path: users/{vendorUid}/tienda/{productId}
       const pathParts = d.ref.path.split('/');
       const vendorUid = pathParts[1];
       return { id: d.id, vendorUid, ...data };
@@ -64,13 +87,28 @@ async function _loadProducts() {
     _updateStats();
   } catch (e) {
     console.error('[Marketplace] loadProducts:', e.message);
-    // If index doesn't exist yet, fallback message
     if (e.message.includes('index') || e.message.includes('Index')) {
       _showError('⚙️ El marketplace requiere configurar un índice en Firestore Console. <br><small>Collection group: <code>tienda</code> · Fields: <code>activo ASC, createdAt DESC</code></small>');
     } else {
       _showError('No se pudo cargar el marketplace: ' + _esc(e.message));
     }
   }
+}
+
+function _renderVendorHeader(uid, profile) {
+  const hero = document.querySelector('.mk-hero');
+  if (!hero) return;
+  const nombre = (profile && profile.displayName) || 'Creador';
+  const esOficial = profile && profile.esOficial;
+  const badge = esOficial ? ' <span style="background:#8b5cf6;color:#fff;font-size:.7rem;padding:2px 8px;border-radius:20px;font-weight:700;vertical-align:middle">✓ Oficial</span>' : '';
+  hero.innerHTML = `
+    <div style="margin-bottom:12px"><a href="/marketplace.html" style="color:#8b5cf6;font-size:.85rem;text-decoration:none">← Ver todo el marketplace</a></div>
+    <h1 style="font-size:clamp(1.6rem,4vw,2.4rem)">${_esc(nombre)}${badge}</h1>
+    <p>${esOficial ? 'Tienda oficial de PatrónAI — patrones, cursos y recursos profesionales.' : 'Productos de este creador'}</p>
+    <div class="mk-stats">
+      <div class="mk-stat"><div class="mk-stat-num" id="mk-stat-total">—</div><div class="mk-stat-label">productos</div></div>
+    </div>
+  `;
 }
 
 function _showSkeleton() {
@@ -119,12 +157,16 @@ function _cardHTML(p) {
   const tipoLabel = _TIPO_LABEL[p.tipo] || p.tipo || 'Producto';
   const precio = parseFloat(p.precio || 0);
   const vendidos = p.vendidos || 0;
+  const esOficial = p.esOficial || p.vendorNombre === 'PatrónAI';
   const imgHTML = p.imagen
     ? `<img src="${_esc(p.imagen)}" alt="${_esc(p.nombre)}" loading="lazy" style="width:100%;height:100%;object-fit:cover">`
     : `<div style="font-size:3rem;display:flex;align-items:center;justify-content:center;height:100%;color:#4b5563">${emoji}</div>`;
+  const badgeOficial = esOficial
+    ? `<span class="badge-oficial">✓ PatrónAI</span>`
+    : '';
 
   return `<div class="mk-card" onclick="Marketplace.goToVendor('${_esc(p.vendorUid)}','${_esc(p.id)}')">
-    <div class="mk-card-img">${imgHTML}</div>
+    <div class="mk-card-img">${imgHTML}${badgeOficial ? `<div style="position:absolute;top:8px;left:8px">${badgeOficial}</div>` : ''}</div>
     <div class="mk-card-body">
       <div class="mk-tipo">${emoji} ${tipoLabel}</div>
       <div class="mk-nombre">${_esc(p.nombre || 'Producto')}</div>
@@ -160,7 +202,7 @@ function search(q) {
 }
 
 function goToVendor(vendorUid, productId) {
-  window.location.href = `/tienda.html?v=${encodeURIComponent(vendorUid)}`;
+  window.location.href = `/marketplace.html?v=${encodeURIComponent(vendorUid)}`;
 }
 
 function _init() {

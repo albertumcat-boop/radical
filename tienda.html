@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tienda · PatrónAI Pro — Patrones, Cursos y Recursos</title>
+<script>
+  // Tienda consolidada en marketplace.html
+  (function() {
+    var qs = location.search;
+    var dest = qs.includes('v=') ? '/marketplace.html' + qs : '/marketplace.html';
+    location.replace(dest);
+  })();
+</script>
 <meta name="description" content="Patrones digitales, cursos de patronaje y recursos profesionales. Descarga inmediata, escala 1:1, calidad ateliér.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23D4603A'/><text y='.9em' font-size='80' x='10'>✂</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">

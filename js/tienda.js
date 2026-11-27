@@ -95,9 +95,11 @@ const SVGS = {
 };
 
 // ── CATÁLOGO DE PRODUCTOS ────────────────────────────────────────
+// Catálogo consolidado en marketplace.html — tienda.html redirige allí.
+// Los productos se gestionan desde "Mi Tienda" en la app.
 const CATALOG = [
-  // ═══ PATRONES ═══
-  {
+  // (vacío — ver marketplace.html)
+  /* legacy-placeholder:
     id:'patron-franela',      cat:'patron',
     name:'Franela Básica Completa',
     shortDesc:'Espalda, delantera y manga corta en un solo set.',
@@ -307,10 +309,9 @@ const CATALOG = [
     lsVariantKey:'LS_VARIANT_RECURSO_CALCULOS',
     tier:null,
   },
+  */
 ];
 
-// Normalizar CATALOG: asegurar campos que Firestore sí tiene
-// (debe estar DESPUÉS de la declaración de CATALOG)
 const CATALOG_NORMALIZED = CATALOG.map((p, i) => ({
   published: true, sortOrder: i + 1,
   coverImage: null, gallery: [], videoPreview: null, videoLessons: [],
