@@ -50,7 +50,24 @@ PAT.App = (function () {
     showHideRows();
     generate();
     setTimeout(fitScreen, 350);
+    _maybeShowWizard();
     console.log('[PatrónAI] ✓ App lista');
+  }
+
+  function _maybeShowWizard() {
+    try {
+      if (localStorage.getItem('patronai_wizard_seen')) return;
+      const m = state.measures;
+      const def = PAT.DEFAULT_MEASURES || {};
+      const isDefault = Object.keys(def).every(k => !m[k] || m[k] === def[k]);
+      if (!isDefault) return;
+      setTimeout(() => {
+        if (PAT.Wizard) {
+          PAT.Wizard.open();
+          localStorage.setItem('patronai_wizard_seen', '1');
+        }
+      }, 800);
+    } catch (_) {}
   }
 
   // ─── BOTONES DE PRENDA ─────────────────────────────────────────
@@ -555,7 +572,8 @@ if (overrides && overrides[overrideKey]) {
       ? (PAT.CustomGarments ? PAT.CustomGarments.getCount(state.garment) : 1)
       : (counts[state.garment] || '?');
     const pi = $('pattern-info');
-    if (pi) pi.innerHTML = `${nombre} · ${state.measures.bust}cm${demo}`;
+    const _esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    if (pi) pi.innerHTML = `${_esc(nombre)} · ${_esc(state.measures.bust)}cm${demo}`;
     const pc = $('piece-count');
     if (pc) pc.textContent = `${cuenta} piezas`;
   }

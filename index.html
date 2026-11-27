@@ -1506,7 +1506,7 @@ PAT.DrafterUI = (function () {
 .dv6-clr-opt{width:24px;height:24px;border-radius:5px;cursor:pointer;border:2px solid transparent;transition:border-color .1s}
 .dv6-clr-opt:hover,.dv6-clr-opt.on{border-color:#fff}
 #dv6-color-palette{min-width:150px}
-.tb{display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:7px;border:1.5px solid #2e2e45;
+.tb{display:flex;align-items:center;gap:5px;padding:6px 11px;min-height:36px;border-radius:7px;border:1.5px solid #2e2e45;
   background:#1e1f2c;color:#c8c4d4;cursor:pointer;font-size:11px;font-weight:600;
   font-family:var(--font,'Segoe UI');transition:all .15s;white-space:nowrap;user-select:none}
 .tb:hover{background:#2e3050;color:#ede9fe;border-color:#3d3d58}
@@ -2974,7 +2974,11 @@ select.dv6-pi{white-space:normal} /* en <select> el atributo no aplica al contro
     const panelToggle = document.getElementById('dv6-panel-toggle');
     const pnl = document.querySelector('.dv6-pnl');
     if (panelToggle && pnl) {
-      panelToggle.addEventListener('click', () => pnl.classList.toggle('dv6-pnl-open'));
+      panelToggle.addEventListener('click', () => {
+        const open = pnl.classList.toggle('dv6-pnl-open');
+        panelToggle.textContent = open ? '✕ Cerrar' : '⚙ Panel';
+        panelToggle.title = open ? 'Cerrar panel' : 'Mostrar panel de propiedades';
+      });
     }
     document.addEventListener('keydown', _kdown);
   }
